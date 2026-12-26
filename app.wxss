@@ -1,0 +1,27 @@
+page {
+  --primary: #e9949a; --primary-light: #f7d2d1; --primary-dark: #d77e87;
+  --secondary: #88c9a1; --mint: #b8e0d2; --cream: #ffe5b4; --lavender: #d6c7e8;
+  --bg: #fffaf6; --card-bg: #fffdfb; --text: #5c4a42; --text-secondary: #8f7b70;
+  --text-light: #a08b80; --border: #f2e5dc; --radius: 32rpx;
+  --shadow: 0 8rpx 24rpx rgba(92, 74, 66, 0.08);
+  background-color: var(--bg); color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  letter-spacing: 1rpx;
+}
+.container { padding: 24rpx 30rpx 150rpx; }
+.card { background: var(--card-bg); border: 1rpx solid rgba(235,218,205,.7); border-radius: 32rpx; box-shadow: var(--shadow); margin-bottom: 24rpx; padding: 30rpx; overflow: hidden; animation: cozyRise 420ms ease both; }
+.btn-primary, .btn-secondary { min-height: 78rpx; box-sizing: border-box; border-radius: 999rpx; display: flex; align-items: center; justify-content: center; font-size: 29rpx; font-weight: 600; letter-spacing: 1rpx; transition: transform 180ms ease, box-shadow 180ms ease; }
+.btn-primary { background: linear-gradient(135deg,#ffb6b9,#ffd0a8); color: #674d45; box-shadow: 0 8rpx 20rpx rgba(233,148,154,.22); }
+.btn-secondary { background: #fff7ef; color: #8e7568; border: 1rpx dashed #e8c9bc; }
+.btn-primary:active, .btn-secondary:active { transform: scale(.96); box-shadow: 0 4rpx 12rpx rgba(92,74,66,.08); }
+.tag { display: inline-flex; align-items: center; padding: 7rpx 16rpx; margin-right: 10rpx; border: 1rpx dashed rgba(160,139,128,.28); border-radius: 20rpx; box-shadow: inset 0 1rpx 4rpx rgba(92,74,66,.04); font-size: 22rpx; letter-spacing: 0; }
+.tag-orange { color: #a56b58; background: #fff0e5; }
+.tag-green { color: #628c72; background: #e9f5ed; }
+.tag-blue { color: #817095; background: #f0eafa; }
+.tag-grey { color: #8f7b70; background: #f6eee8; }
+.empty-state { text-align: center; padding: 90rpx 36rpx; color: var(--text-light); background: rgba(255,253,251,.8); border: 1rpx dashed #ead8cc; border-radius: 32rpx; }
+.empty-state .icon { font-size: 104rpx; margin-bottom: 20rpx; }
+.empty-state .title { color: var(--text); font-size: 32rpx; font-weight: 650; margin-bottom: 12rpx; }
+.empty-state .desc { color: var(--text-light); font-size: 26rpx; line-height: 1.6; }
+.loading-mask { position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: rgba(255,250,246,.86); display: flex; align-items: center; justify-content: center; z-index: 1000; }
+@keyframes cozyRise { from { opacity: 0; transform: translateY(12rpx); } to { opacity: 1; transform: translateY(0); } }

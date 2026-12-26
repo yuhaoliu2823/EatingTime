@@ -1,0 +1,56 @@
+<view class="container" wx:if="{{recipe}}">
+  <!-- 头部信息 -->
+  <view class="detail-header">
+    <view class="dish-name">{{recipe.name}}</view>
+    <view class="dish-meta">
+      <text class="meta-tag category">{{recipe.category}}</text>
+      <text class="meta-tag time">⏱ {{recipe.minutes}}分钟</text>
+      <text class="meta-tag difficulty">{{recipe.difficulty}}</text>
+    </view>
+  </view>
+
+  <!-- 配料清单 -->
+  <view class="card">
+    <view class="section-title">🥘 两人份配料</view>
+    <view class="ingredient-section" wx:if="{{ingredientGroups.main.length > 0}}">
+      <view class="ingredient-type">主料</view>
+      <view wx:for="{{ingredientGroups.main}}" wx:key="index" class="ingredient-row">
+        <text class="ing-name">{{item.name}}</text>
+        <text class="ing-amount">{{item.amount}}</text>
+      </view>
+    </view>
+    <view class="ingredient-section" wx:if="{{ingredientGroups.secondary.length > 0}}">
+      <view class="ingredient-type">辅料</view>
+      <view wx:for="{{ingredientGroups.secondary}}" wx:key="index" class="ingredient-row">
+        <text class="ing-name">{{item.name}}</text>
+        <text class="ing-amount">{{item.amount}}</text>
+      </view>
+    </view>
+    <view class="ingredient-section" wx:if="{{ingredientGroups.seasoning.length > 0}}">
+      <view class="ingredient-type">调料</view>
+      <view wx:for="{{ingredientGroups.seasoning}}" wx:key="index" class="ingredient-row">
+        <text class="ing-name">{{item.name}}</text>
+        <text class="ing-amount">{{item.amount}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 制作步骤 -->
+  <view class="card">
+    <view class="section-title">👨‍🍳 制作步骤</view>
+    <view wx:for="{{recipe.steps}}" wx:key="index" class="step-row">
+      <view class="step-num">{{index + 1}}</view>
+      <view class="step-text">{{item}}</view>
+    </view>
+  </view>
+
+  <!-- 底部操作栏 -->
+  <view class="bottom-bar">
+    <view wx:if="{{!inMenu}}" class="bottom-btn btn-primary {{menuCount >= 4 ? 'disabled' : ''}}" bindtap="onAddToMenu">
+      加入今日菜单
+    </view>
+    <view wx:else class="bottom-btn btn-in-menu" bindtap="onViewMenu">
+      ✓ 已在菜单中，去查看
+    </view>
+  </view>
+</view>

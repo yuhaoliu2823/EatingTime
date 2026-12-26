@@ -1,0 +1,31 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/detail/detail",
+    "pages/menu/menu",
+    "pages/unauthorized/unauthorized"
+  ],
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#fffaf6",
+    "navigationBarTitleText": "今晚吃啥",
+    "navigationBarTextStyle": "black"
+  },
+  "tabBar": {
+    "color": "#a08b80",
+    "selectedColor": "#d88991",
+    "backgroundColor": "#fffdfb",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "选菜"
+      },
+      {
+        "pagePath": "pages/menu/menu",
+        "text": "今日菜单"
+      }
+    ]
+  },
+  "sitemapLocation": "sitemap.json"
+}

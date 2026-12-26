@@ -1,0 +1,9 @@
+<view class="container">
+  <view class="unauthorized-wrap">
+    <view class="icon">🔒</view>
+    <view class="title">访问受限</view>
+    <view class="desc">此小程序仅限指定用户访问</view>
+    <view class="detail">如需使用，请联系开发者授权</view>
+    <view class="btn-primary retry-btn" bindtap="onRetry">重试</view>
+  </view>
+</view>

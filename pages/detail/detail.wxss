@@ -28,4 +28,3 @@
 .bottom-btn.btn-primary { background: linear-gradient(135deg,#ffb6b9,#ffd0a8); color: #674d45; }
 .bottom-btn.btn-primary.disabled { background: #eaded5; color: #a08b80; box-shadow: none; }
 .bottom-btn.btn-in-menu { background: linear-gradient(135deg,#b8e0d2,#d8eddf); color: #557761; }
-

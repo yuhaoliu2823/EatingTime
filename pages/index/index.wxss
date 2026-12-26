@@ -66,4 +66,3 @@
 .modal-actions .btn-secondary { background: #f4ece5; color: #806e64; }
 .modal-actions .btn-primary { background: linear-gradient(135deg,#ffb6b9,#ffd0a8); color: #674d45; }
 @keyframes capsuleWiggle { 0%,86%,100% { transform: rotate(0); } 90% { transform: rotate(-3deg); } 94% { transform: rotate(3deg); } 97% { transform: rotate(-2deg); } }
-

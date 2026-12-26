@@ -30,4 +30,3 @@
 .share-btn { position: fixed; right: 30rpx; bottom: 154rpx; width: 94rpx; height: 94rpx; border-radius: 50%; background: linear-gradient(135deg,#ffb6b9,#ffd0a8); color: #674d45; display: flex; align-items: center; justify-content: center; font-size: 38rpx; box-shadow: 0 8rpx 24rpx rgba(92,74,66,.12); padding: 0; margin: 0; z-index: 99; transition: transform 180ms ease, box-shadow 180ms ease; }
 .share-btn:active { transform: scale(.94); box-shadow: 0 4rpx 12rpx rgba(92,74,66,.08); }
 .share-btn::after { border: none; }
-

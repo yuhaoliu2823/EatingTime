@@ -1,6 +1,22 @@
 <view class="container">
   <view class="hero"><view class="eyebrow">今晚吃啥</view><view class="hero-title">从手边的一样食材开始</view><view class="hero-subtitle">选一个食材，我来帮你搭配下一道菜</view></view>
-  <view class="search-input-wrap"><text class="search-icon">⌕</text><input class="search-input" placeholder="搜索菜名，比如：番茄炒蛋" placeholder-class="search-placeholder" value="{{searchKeyword}}" bindinput="onSearchInput" /><text wx:if="{{searchKeyword}}" class="clear-btn" bindtap="clearSearch">清除</text></view>
+  <view class="search-input-wrap">
+    <view class="search-icon" aria-hidden="true"></view>
+    <view class="search-field">
+      <text wx:if="{{!searchKeyword && !searchFocused}}" class="search-hint" aria-hidden="true">搜索菜名或食材</text>
+      <input class="search-input" aria-label="搜索菜名或食材" value="{{searchKeyword}}" bindinput="onSearchInput" bindfocus="onSearchFocus" bindblur="onSearchBlur" confirm-type="search" />
+    </view>
+    <text wx:if="{{searchKeyword}}" class="clear-btn" bindtap="clearSearch">清除</text>
+  </view>
+  <view class="menu-date-picker">
+    <view class="menu-date-title">为哪天选菜</view>
+    <view class="menu-date-options">
+      <view wx:for="{{planningDays}}" wx:key="date" class="menu-date-option {{menuDate === item.date ? 'is-selected' : ''}}" data-date="{{item.date}}" bindtap="onPlanningDayTap">
+        <text>{{item.label}}</text>
+        <text class="menu-date-number">{{item.shortDate}}</text>
+      </view>
+    </view>
+  </view>
   <view class="section-heading"><view><view class="section-title">先选一样食材</view><view class="section-desc">选中后会优先推荐含有它的菜</view></view><text wx:if="{{selectedIngredientIds.length > 0}}" class="reset-link" bindtap="clearIngredients">重选</text></view>
   <scroll-view class="ingredient-quick-list" scroll-x enable-flex><view wx:for="{{quickIngredients}}" wx:key="id" class="quick-ingredient {{item.selected ? 'selected' : ''}}" bindtap="onIngredientTap" data-id="{{item.id}}"><text class="quick-icon">{{item.emoji}}</text><text>{{item.name}}</text></view></scroll-view>
   <view class="ingredient-more" bindtap="toggleIngredientFilter"><text>{{showIngredientFilter ? '收起全部食材' : '查看全部食材'}}</text><text class="arrow">{{showIngredientFilter ? '⌃' : '⌄'}}</text></view>

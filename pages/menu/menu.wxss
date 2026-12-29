@@ -1,4 +1,16 @@
 .container { padding: 30rpx 30rpx 170rpx; }
+.history-picker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16rpx;
+  padding: 18rpx 22rpx;
+  border: 2rpx dashed #ead8cc;
+  border-radius: 20rpx;
+  background: #fffdfb;
+  font-size: 27rpx;
+  color: #5c4a42;
+}
 .date-header { display: flex; justify-content: space-between; align-items: center; margin: 4rpx 0 26rpx; padding: 24rpx 26rpx; background: #fffdfb; border: 1rpx solid #f0e3da; border-radius: 32rpx; box-shadow: var(--shadow); animation: cozyRise 420ms ease both; }
 .date-text { display: flex; align-items: center; font-size: 33rpx; line-height: 1.4; font-weight: 700; color: #5c4a42; }
 .date-deco { font-size: 34rpx; margin-right: 12rpx; }

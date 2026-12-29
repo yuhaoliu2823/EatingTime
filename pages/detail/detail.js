@@ -1,15 +1,22 @@
 const { recipes } = require('../../data/recipes');
+const { canEditMenu, getTargetDate, setTargetDate, isMenuDate, getMenu, addRecipe } = require('../../utils/menus');
 
 Page({
   data: {
     recipe: null,
+    menuDate: '',
+    readOnly: false,
     inMenu: false,
     menuCount: 0
   },
 
   onLoad(options) {
-    const id = options.id;
-    const recipe = recipes.find(r => r.id === id);
+    const menuDate = isMenuDate(options.date) ? options.date : getTargetDate();
+    const current = recipes.find(recipe => recipe.id === options.id);
+    const saved = options.fromMenu === '1'
+      ? getMenu(menuDate).dishes.find(dish => dish.id === options.id)
+      : null;
+    const recipe = saved ? { ...current, ...saved } : current;
     if (!recipe) {
       wx.showToast({ title: '菜谱不存在', icon: 'none' });
       setTimeout(() => wx.navigateBack(), 1500);
@@ -20,8 +27,7 @@ Page({
       secondary: recipe.ingredients.filter(item => item.type === '辅料'),
       seasoning: recipe.ingredients.filter(item => item.type === '调料')
     };
-    this.setData({ recipe, ingredientGroups });
-    this.checkMenuStatus();
+    this.setData({ recipe, ingredientGroups, menuDate });
   },
 
   onShow() {
@@ -29,43 +35,25 @@ Page({
   },
 
   checkMenuStatus() {
-    if (!this.data.recipe) {
-      return;
-    }
-    const app = getApp();
-    const menu = app.globalData.todayMenu;
-    const inMenu = menu.dishes.some(d => d.id === this.data.recipe.id);
-    this.setData({ inMenu, menuCount: menu.dishes.length });
+    const { recipe, menuDate } = this.data;
+    if (!recipe) return;
+    const menu = getMenu(menuDate);
+    this.setData({
+      readOnly: !canEditMenu(menuDate),
+      inMenu: menu.dishes.some(dish => dish.id === recipe.id),
+      menuCount: menu.dishes.length
+    });
   },
 
   onAddToMenu() {
-    const app = getApp();
-    const menu = app.globalData.todayMenu;
-    if (menu.dishes.length >= 4) {
-      wx.showToast({ title: '菜单最多4道菜', icon: 'none' });
-      return;
-    }
-    if (menu.dishes.some(d => d.id === this.data.recipe.id)) {
-      wx.showToast({ title: '已在菜单中', icon: 'none' });
-      return;
-    }
-    const recipe = this.data.recipe;
-    const snapshot = {
-      id: recipe.id,
-      name: recipe.name,
-      category: recipe.category,
-      minutes: recipe.minutes,
-      ingredients: recipe.ingredients,
-      steps: recipe.steps,
-      contentVersion: recipe.contentVersion
-    };
-    menu.dishes.push(snapshot);
-    wx.setStorageSync('todayMenu', menu);
-    this.setData({ inMenu: true, menuCount: menu.dishes.length });
-    wx.showToast({ title: '已加入今日菜单', icon: 'success' });
+    const { recipe, menuDate } = this.data;
+    const error = addRecipe(menuDate, recipe);
+    this.checkMenuStatus();
+    wx.showToast({ title: error || '已加入当天菜单', icon: error ? 'none' : 'success' });
   },
 
   onViewMenu() {
+    setTargetDate(this.data.menuDate);
     wx.switchTab({ url: '/pages/menu/menu' });
   }
 });

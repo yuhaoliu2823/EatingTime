@@ -1,7 +1,39 @@
 const { recipes, ingredients, excludedIngredientIds } = require('../../data/recipes');
+const { planningDates, getTargetDate, setTargetDate, addRecipe } = require('../../utils/menus');
+
+const ingredientsById = new Map(ingredients.map(ingredient => [ingredient.id, ingredient]));
+const meatSearchGroups = [
+  { terms: ['猪肉', '猪'], ids: ['i006', 'i015', 'i017', 'i023', 'i054'] },
+  { terms: ['鸡肉', '鸡'], ids: ['i011', 'i026', 'i053'] },
+  { terms: ['牛肉', '牛'], ids: ['i051', 'i052'] }
+];
+
+function scoreSearchTerm(recipe, term) {
+  const names = [recipe.name, ...(recipe.aliases || [])];
+  if (names.some(name => name.toLowerCase() === term)) return 5;
+  if (names.some(name => name.toLowerCase().includes(term))) return 4;
+  if (recipe.category === term) return 3;
+
+  let score = 0;
+  for (const ingredient of recipe.ingredients) {
+    const entry = ingredientsById.get(ingredient.id);
+    const ingredientNames = [ingredient.name, ...(entry ? entry.aliases : [])];
+    const matchesName = ingredientNames.some(name => name.toLowerCase().includes(term));
+    const matchesCategory = entry && (entry.category === term || (term === '肉' && entry.category === '肉类'));
+    const matchesGroup = meatSearchGroups.some(group => group.terms.includes(term) && group.ids.includes(ingredient.id));
+    if (matchesName || matchesCategory || matchesGroup) {
+      score = Math.max(score, ingredient.type === '主料' ? 2 : 1);
+    }
+  }
+  return score;
+}
+
 Page({
   data: {
     searchKeyword: '',
+    searchFocused: false,
+    menuDate: '',
+    planningDays: [],
     showIngredientFilter: false,
     ingredientCategories: [],
     quickIngredients: [],
@@ -34,6 +66,15 @@ Page({
       recommendationSubheading: saved.length ? '这些菜都能用上你选的食材' : '先看看今晚可以做什么'
     });
     this.applyFilters(saved, '');
+  },
+
+  onShow() {
+    this.setData({ menuDate: getTargetDate(), planningDays: planningDates() });
+  },
+
+  onPlanningDayTap(e) {
+    setTargetDate(e.currentTarget.dataset.date);
+    this.onShow();
   },
 
   groupIngredients(list) {
@@ -76,6 +117,14 @@ Page({
     const keyword = e.detail.value;
     this.setData({ searchKeyword: keyword });
     this.applyFilters(this.data.selectedIngredientIds, keyword);
+  },
+
+  onSearchFocus() {
+    this.setData({ searchFocused: true });
+  },
+
+  onSearchBlur() {
+    this.setData({ searchFocused: false });
   },
 
   clearSearch() {
@@ -132,15 +181,6 @@ Page({
       list = list.filter(r => r.category === this.data.categoryFilter);
     }
 
-    // 搜索
-    if (keyword) {
-      const kw = keyword.toLowerCase();
-      list = list.filter(r =>
-        r.name.toLowerCase().includes(kw) ||
-        (r.aliases || []).some(a => a.toLowerCase().includes(kw))
-      );
-    }
-
     // 食材筛选
     if (selectedIds.length > 0) {
       list = list.filter(r =>
@@ -148,7 +188,18 @@ Page({
       );
     }
 
-    // 排序：主料全匹配优先，再按缺少主料数，再按时间
+    const searchTerms = keyword.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    const searchScores = new Map();
+    if (searchTerms.length) {
+      list = list.filter(recipe => {
+        const scores = searchTerms.map(term => scoreSearchTerm(recipe, term));
+        if (scores.includes(0)) return false;
+        searchScores.set(recipe.id, scores.reduce((sum, score) => sum + score, 0));
+        return true;
+      });
+    }
+
+    // 优先按搜索相关度排序，再按食材匹配和耗时排序。
     list = list.map(r => {
       const mainIds = r.ingredients.filter(ing => ing.type === '主料').map(ing => ing.id);
       const mainIngredientNames = r.ingredients
@@ -170,6 +221,10 @@ Page({
     });
 
     list.sort((a, b) => {
+      if (searchTerms.length) {
+        const difference = searchScores.get(b.id) - searchScores.get(a.id);
+        if (difference) return difference;
+      }
       if (selectedIds.length > 0 && a._selectedMatchType !== b._selectedMatchType) {
         return a._selectedMatchType === 'main' ? -1 : 1;
       }
@@ -188,7 +243,7 @@ Page({
 
   onRecipeTap(e) {
     const id = e.currentTarget.dataset.id;
-    wx.navigateTo({ url: `/pages/detail/detail?id=${id}` });
+    wx.navigateTo({ url: `/pages/detail/detail?id=${id}&date=${this.data.menuDate}` });
   },
 
   onRandomTap() {
@@ -225,28 +280,9 @@ Page({
   },
 
   addToMenu(recipe) {
-    const app = getApp();
-    const menu = app.globalData.todayMenu;
-    if (menu.dishes.length >= 4) {
-      wx.showToast({ title: '菜单最多4道菜', icon: 'none' });
-      return;
-    }
-    if (menu.dishes.some(d => d.id === recipe.id)) {
-      wx.showToast({ title: '这道菜已经在菜单里了', icon: 'none' });
-      return;
-    }
-    const snapshot = {
-      id: recipe.id,
-      name: recipe.name,
-      category: recipe.category,
-      minutes: recipe.minutes,
-      ingredients: recipe.ingredients,
-      steps: recipe.steps,
-      contentVersion: recipe.contentVersion
-    };
-    menu.dishes.push(snapshot);
-    wx.setStorageSync('todayMenu', menu);
-    wx.showToast({ title: '已加入今日菜单', icon: 'success' });
+    const error = addRecipe(this.data.menuDate, recipe);
+    const day = this.data.planningDays.find(item => item.date === this.data.menuDate);
+    wx.showToast({ title: error || `已加入${day.label}菜单`, icon: error ? 'none' : 'success' });
   },
 
   onAddTap(e) {

@@ -1,103 +1,119 @@
-const app = getApp();
+const { dateFromToday, planningDates, canEditMenu, getTargetDate, setTargetDate, isMenuDate, getMenu, saveMenu } = require('../../utils/menus');
 
 Page({
   data: {
+    menuDate: '',
     dateStr: '',
+    historyEnd: '',
+    planningDays: [],
+    isHistory: false,
     dishes: [],
-    status: 'pending',
-    showConfirm: false
+    status: 'pending'
   },
 
-  onLoad() {
-    this.loadMenu();
+  onLoad(options) {
+    const date = options.date;
+    if (canEditMenu(date)) setTargetDate(date);
+    this.targetDate = getTargetDate();
+    this.loadMenu(isMenuDate(date) && date < dateFromToday(0) ? date : this.targetDate);
   },
 
   onShow() {
-    this.loadMenu();
+    const target = getTargetDate();
+    const date = this.targetDate === target ? this.data.menuDate : target;
+    this.targetDate = target;
+    this.loadMenu(date || target);
   },
 
-  loadMenu() {
-    const today = new Date();
-    const dateStr = `${today.getFullYear()}年${today.getMonth() + 1}月${today.getDate()}日`;
-    const weekStr = ['日','一','二','三','四','五','六'][today.getDay()];
-    const menu = app.globalData.todayMenu;
+  loadMenu(date) {
+    const menu = getMenu(date);
+    const day = new Date(date + 'T12:00:00');
+    const weekday = '日一二三四五六'[day.getDay()];
     this.setData({
-      dateStr: `${dateStr} 周${weekStr}`,
+      menuDate: date,
+      dateStr: `${day.getMonth() + 1}月${day.getDate()}日 周${weekday}`,
+      historyEnd: dateFromToday(-1),
+      planningDays: planningDates(),
+      isHistory: date < dateFromToday(0),
       dishes: menu.dishes,
       status: menu.status
     });
   },
 
+  onPlanningDayTap(e) {
+    const date = e.currentTarget.dataset.date;
+    if (!canEditMenu(date)) {
+      this.onShow();
+      return;
+    }
+    setTargetDate(date);
+    this.targetDate = date;
+    this.loadMenu(date);
+  },
+
+  onHistoryDateChange(e) {
+    const date = e.detail.value;
+    if (isMenuDate(date) && date < dateFromToday(0)) this.loadMenu(date);
+  },
+
   onRemoveDish(e) {
-    const index = e.currentTarget.dataset.index;
-    wx.showModal({
-      title: '移除菜品',
-      content: '确定从今日菜单中移除这道菜吗？',
-      success: (res) => {
-        if (res.confirm) {
-          const menu = app.globalData.todayMenu;
-          menu.dishes.splice(index, 1);
-          if (menu.dishes.length === 0) {
-            menu.status = 'pending';
-          }
-          wx.setStorageSync('todayMenu', menu);
-          this.setData({
-            dishes: menu.dishes,
-            status: menu.status
-          });
-        }
-      }
+    const id = e.currentTarget.dataset.id;
+    this.confirmMenuChange('移除菜品', '确定从当天菜单中移除这道菜吗？', menu => {
+      menu.dishes = menu.dishes.filter(dish => dish.id !== id);
+      menu.status = 'pending';
     });
   },
 
   onViewDetail(e) {
     const id = e.currentTarget.dataset.id;
-    wx.navigateTo({ url: `/pages/detail/detail?id=${id}` });
+    wx.navigateTo({ url: `/pages/detail/detail?id=${id}&date=${this.data.menuDate}&fromMenu=1` });
   },
 
   onComplete() {
-    if (this.data.dishes.length === 0) {
-      wx.showToast({ title: '菜单为空，无法标记完成', icon: 'none' });
-      return;
-    }
-    wx.showModal({
-      title: '标记完成',
-      content: '确认今日菜单已完成？',
-      success: (res) => {
-        if (res.confirm) {
-          const menu = app.globalData.todayMenu;
-          menu.status = 'completed';
-          wx.setStorageSync('todayMenu', menu);
-          this.setData({ status: 'completed' });
-          wx.showToast({ title: '已完成', icon: 'success' });
-        }
-      }
+    this.confirmMenuChange('标记完成', '确认当天菜单已完成？', menu => {
+      if (menu.dishes.length > 0) menu.status = 'completed';
     });
   },
 
   onModify() {
+    this.confirmMenuChange('修改菜单', '修改后将恢复为待做状态，是否继续？', menu => {
+      menu.status = 'pending';
+    });
+  },
+
+  confirmMenuChange(title, content, update) {
+    const date = this.data.menuDate;
+    if (!canEditMenu(date)) return;
+
     wx.showModal({
-      title: '修改菜单',
-      content: '修改后将恢复为"待做"状态，是否继续？',
-      success: (res) => {
-        if (res.confirm) {
-          const menu = app.globalData.todayMenu;
-          menu.status = 'pending';
-          wx.setStorageSync('todayMenu', menu);
-          this.setData({ status: 'pending' });
+      title,
+      content,
+      success: res => {
+        if (!res.confirm) return;
+        if (!canEditMenu(date)) {
+          this.loadMenu(date);
+          wx.showToast({ title: '该日期已过，只能查看', icon: 'none' });
+          return;
         }
+        const menu = getMenu(date);
+        update(menu);
+        saveMenu(menu);
+        this.loadMenu(date);
       }
     });
   },
 
   onShareAppMessage() {
     return {
-      title: '今晚吃啥 - 看看今天的菜单',
-      path: '/pages/menu/menu'
+      title: `今晚吃啥 · ${this.data.dateStr}菜单`,
+      path: `/pages/menu/menu?date=${this.data.menuDate}`
     };
   },
 
   onGoPick() {
+    const date = this.data.menuDate;
+    if (!canEditMenu(date)) return;
+    setTargetDate(date);
     wx.switchTab({ url: '/pages/index/index' });
   }
 });

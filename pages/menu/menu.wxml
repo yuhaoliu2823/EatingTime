@@ -1,8 +1,19 @@
 <view class="container">
+  <view class="menu-date-picker">
+    <view class="menu-date-options">
+      <view wx:for="{{planningDays}}" wx:key="date" class="menu-date-option {{menuDate === item.date ? 'is-selected' : ''}}" data-date="{{item.date}}" bindtap="onPlanningDayTap">
+        <text>{{item.label}}</text>
+        <text class="menu-date-number">{{item.shortDate}}</text>
+      </view>
+    </view>
+    <picker mode="date" end="{{historyEnd}}" value="{{isHistory ? menuDate : historyEnd}}" bindchange="onHistoryDateChange">
+      <view class="history-picker">{{isHistory ? '历史菜单 · ' + menuDate : '按日期查看历史'}} <text>›</text></view>
+    </picker>
+  </view>
   <!-- 日期与状态 -->
   <view class="date-header">
     <view class="date-text"><text class="date-deco">☀️</text>{{dateStr}}</view>
-    <view class="status-tag {{status === 'completed' ? 'status-done' : 'status-pending'}}">
+    <view wx:if="{{dishes.length}}" class="status-tag {{status === 'completed' ? 'status-done' : 'status-pending'}}">
       {{status === 'completed' ? '✓ 已完成' : '⏳ 待做'}}
     </view>
   </view>
@@ -10,9 +21,9 @@
   <!-- 空状态 -->
   <view wx:if="{{dishes.length === 0}}" class="empty-state card">
     <view class="icon">🍽️</view>
-    <view class="title">今天还没有选菜</view>
-    <view class="desc">去选菜页面挑选今晚要做的菜吧</view>
-    <view class="btn-primary empty-btn" bindtap="onGoPick">去选菜</view>
+    <view class="title">{{isHistory ? '这天没有点菜记录' : '这天还没有选菜'}}</view>
+    <view wx:if="{{!isHistory}}" class="desc">去选菜页为这天挑几道菜吧</view>
+    <view wx:if="{{!isHistory}}" class="btn-primary empty-btn" bindtap="onGoPick">去选菜</view>
   </view>
 
   <!-- 菜品列表 -->
@@ -28,22 +39,22 @@
         </view>
         <view class="dish-arrow">›</view>
       </view>
-      <view class="dish-actions">
-        <view class="action-btn remove" bindtap="onRemoveDish" data-index="{{index}}">移除</view>
+      <view wx:if="{{!isHistory}}" class="dish-actions">
+        <view class="action-btn remove" bindtap="onRemoveDish" data-id="{{item.id}}">移除</view>
       </view>
     </view>
   </view>
 
   <!-- 底部提示 -->
-  <view wx:if="{{dishes.length > 0 && dishes.length < 4}}" class="hint-text">
+  <view wx:if="{{!isHistory && dishes.length > 0 && dishes.length < 4}}" class="hint-text">
     还可以添加 {{4 - dishes.length}} 道菜
   </view>
-  <view wx:if="{{dishes.length >= 4}}" class="hint-text limit">
+  <view wx:if="{{!isHistory && dishes.length >= 4}}" class="hint-text limit">
     已达到上限 4 道菜
   </view>
 
   <!-- 底部操作栏 -->
-  <view class="bottom-bar" wx:if="{{dishes.length > 0}}">
+  <view class="bottom-bar" wx:if="{{!isHistory && dishes.length > 0}}">
     <view wx:if="{{status === 'pending'}}" class="bottom-btn btn-primary" bindtap="onComplete">
       标记为已完成
     </view>

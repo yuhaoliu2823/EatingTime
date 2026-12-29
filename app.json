@@ -12,18 +12,22 @@
     "navigationBarTextStyle": "black"
   },
   "tabBar": {
-    "color": "#a08b80",
-    "selectedColor": "#d88991",
+    "color": "#767676",
+    "selectedColor": "#252525",
     "backgroundColor": "#fffdfb",
     "borderStyle": "white",
     "list": [
       {
         "pagePath": "pages/index/index",
-        "text": "选菜"
+        "text": "选菜",
+        "iconPath": "images/tab-pick.png",
+        "selectedIconPath": "images/tab-pick-selected.png"
       },
       {
         "pagePath": "pages/menu/menu",
-        "text": "今日菜单"
+        "text": "今日菜单",
+        "iconPath": "images/tab-menu.png",
+        "selectedIconPath": "images/tab-menu-selected.png"
       }
     ]
   },

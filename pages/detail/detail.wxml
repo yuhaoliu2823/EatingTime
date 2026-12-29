@@ -45,9 +45,9 @@
   </view>
 
   <!-- 底部操作栏 -->
-  <view class="bottom-bar">
+  <view class="bottom-bar" wx:if="{{!readOnly}}">
     <view wx:if="{{!inMenu}}" class="bottom-btn btn-primary {{menuCount >= 4 ? 'disabled' : ''}}" bindtap="onAddToMenu">
-      加入今日菜单
+      加入 {{menuDate}} 菜单
     </view>
     <view wx:else class="bottom-btn btn-in-menu" bindtap="onViewMenu">
       ✓ 已在菜单中，去查看
